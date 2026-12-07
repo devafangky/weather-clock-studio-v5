@@ -1,0 +1,16 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /members/{uid} {
+      allow read: if true;
+      allow create, update: if request.auth != null
+        && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['nickname','country','public','joinedAt','lastSeen'])
+        && request.resource.data.nickname is string
+        && request.resource.data.nickname.size() <= 24
+        && request.resource.data.country is string
+        && request.resource.data.public is bool;
+      allow delete: if request.auth != null && request.auth.uid == uid;
+    }
+  }
+}
